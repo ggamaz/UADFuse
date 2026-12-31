@@ -2,6 +2,7 @@
 
 <p align="center">
   <strong>Joint restoration and fusion of visible and infrared images in a single pass</strong><br>
+  <a href="https://ggamaz.github.io/UADFuse/">Project page</a> ·
   <a href="docs/assets/UADFuse.pdf">AAAI 2027 Paper</a> ·
   <a href="https://huggingface.co/nonameplease/UADFuse">Pretrained models</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -30,7 +31,7 @@
 
 **DeMMI-RF examples.** From top to bottom, infrared stripe noise and visible image noise on [LLVIP](https://bupt-ai-cz.github.io/LLVIP/) frames. [Compare all methods (PDF)](docs/assets/comparison.pdf).
 
-Open `docs/index.html` locally to explore nine scenes with a comparison slider and synchronized zoom. [Viewing instructions](docs/site.md).
+[Explore nine scenes in the interactive gallery](https://ggamaz.github.io/UADFuse/#gallery). Drag the slider to compare either input with UADFuse, or select **Three views** for synchronized zoom. [Offline viewing instructions](docs/site.md).
 
 ## Paper
 

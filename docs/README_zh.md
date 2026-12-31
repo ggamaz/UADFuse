@@ -2,6 +2,7 @@
 
 <p align="center">
   <strong>一次前向计算，联合复原并融合可见光与红外图像</strong><br>
+  <a href="https://ggamaz.github.io/UADFuse/">项目主页</a> ·
   <a href="assets/UADFuse.pdf">AAAI 2027 论文</a> ·
   <a href="https://huggingface.co/nonameplease/UADFuse">预训练权重</a> ·
   <a href="#快速开始">快速开始</a> ·
@@ -30,7 +31,7 @@
 
 两组 DeMMI-RF 样例均取自 [LLVIP](https://bupt-ai-cz.github.io/LLVIP/)，从上到下分别为红外条纹干扰、可见光噪声。[全部方法对比（PDF）](assets/comparison.pdf)
 
-下载仓库后，直接打开 `docs/index.html` 即可浏览九组样例。拖动分界线对比输入和融合结果，切换到「三图联动」即可同步放大相同位置。[本地浏览说明](site.md)
+在[交互式图廊](https://ggamaz.github.io/UADFuse/#gallery)浏览九组样例。拖动分界线对比输入和融合结果，切换到「三图联动」即可同步放大相同位置。[离线浏览说明](site.md)
 
 ## 论文
 
