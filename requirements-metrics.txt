@@ -1,0 +1,6 @@
+-r requirements.txt
+pyiqa==0.1.15.post2
+# PyIQA pulls in facexlib. Keep its Numba compatible with Python 3.12
+# and its OpenCV dependency on the same major version as opencv-python-headless.
+numba==0.65.1
+opencv-python>=4.9,<5

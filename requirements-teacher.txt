@@ -1,0 +1,8 @@
+-r requirements-metrics.txt
+accelerate==1.14.0
+diffusers==0.38.0
+einops==0.8.2
+omegaconf==2.3.1
+peft==0.19.1
+tensorboard>=2.16
+transformers==5.12.1

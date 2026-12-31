@@ -1,0 +1,70 @@
+# Dual-encoder Restormer with uncertainty-guided distillation.
+data_base_path: ""
+train_json: data/train.json
+test_json: [data/val.json]
+save_path: runs/student
+
+# ---- Model Architecture ----
+encoder_num_blocks: [4, 6, 6]   # independent VI/IR encoders at H, H/2, H/4
+latent_fusion_channels: 576      # wide joint representation before C=384 decoder latent
+num_wide_fusion_blocks: 2        # joint blocks before latent compression
+num_joint_blocks: 6              # joint blocks after latent compression at H/8
+decoder_num_blocks: [6, 6, 4]   # decoder blocks at H/4, H/2, H
+num_heads: [1, 2, 4, 8]         # attention heads for encoder/latent scales
+channels: [48, 96, 192, 384]    # feature channels for encoder/latent scales
+expansion_factor: 2.66
+num_refinement: 4
+prior_gaussian_kernel_size: 9
+prior_gaussian_sigma: 2.0
+prior_quality_kernel_size: 5
+prior_exposure_weight: 0.25
+prior_noise_weight: 1.0
+prior_stripe_weight: 0.75
+prior_temperature: 1.0
+model_file: null                  # null = train from scratch; set to .pth for test
+resume: null                      # full training checkpoint; model_file remains test-only
+
+# Effective patch schedule of the original 200k run.
+num_iter: 200000
+batch_size: [20, 12, 10, 4]
+patch_size: [128, 160, 192, 256]
+lr: 0.0003
+milestone: [32000, 56000, 72000]
+
+# ---- Distillation --------------------------------------------------------
+distill_mode: uncertainty_guided    # uncertainty_guided | reference_only | source_only | uniform
+source_loss_source: enhanced        # input | enhanced; selects the pair used by L_source
+teacher_weight: 4.0                 # scale L_ref relative to L_source
+uniform_u: 0.5                      # fixed U in uniform mode; controls teacher/source loss mixing
+u_mode: uniform                     # uniform | texture | inverse_confidence | random
+w_char: 1.0                         # Charbonnier weight inside L_source
+w_edge: 0.3                         # Sobel edge weight inside L_source
+w_color: 0.1                        # independent chroma loss weight
+
+# ---- Misc ----
+workers: 8
+prefetch_factor: 4
+gpu_prefetch_depth: 2 # CUDA train prefetch queue; 0 = same-thread prefetch
+seed: 2026          # -1 = no manual seed (random each run)
+gpu_id: 0         # CUDA_VISIBLE_DEVICES
+val_batch_size: 32 # batch size for validation (bucket-grouped by image size)
+max_val_batch_size: 48 # max batch size for validation (bucket-grouped by image size)
+val_length: 300      # training-time validation subset; model_file test uses all samples
+val_every: 1000
+val_visual_samples: 4
+full_test_every: 0  # optional, requires PyIQA
+full_test_workers: 4
+full_test_prefetch_factor: 4
+full_test_save_images: true # required: full_test metrics are computed from saved PNGs
+full_test_max_saved_images: 0 # per dataset; <=0 saves all when full_test_save_images=true
+full_test_image_format: png
+val_bucket_stride: 64
+amp: true
+cudnn_benchmark: true
+allow_tf32: true
+matmul_precision: high
+grad_clip_norm: 1.0
+max_consecutive_nonfinite: 3
+grad_accum_steps: 1
+train_log_interval: 20
+gpu_log_interval: 0

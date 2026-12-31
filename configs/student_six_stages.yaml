@@ -1,0 +1,6 @@
+# Alternative progressive schedule. See docs/training.md.
+base_config: student.yaml
+save_path: runs/student_six_stages
+batch_size: [20, 12, 10, 4, 2, 2]
+patch_size: [128, 160, 192, 256, 320, 384]
+milestone: [32000, 56000, 72000, 86000, 100000]

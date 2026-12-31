@@ -1,0 +1,9 @@
+# Student training, inference, and teacher postprocessing
+torch==2.8.0
+torchvision==0.23.0
+numpy>=1.26,<3
+pillow>=10
+PyYAML>=6
+tqdm>=4.66
+pandas>=2
+opencv-python-headless>=4.9,<5
