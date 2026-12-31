@@ -5,20 +5,6 @@ const $$ = selector => Array.from(document.querySelectorAll(selector));
 const chinese = () => document.documentElement.lang === "zh-CN";
 const local = (en, zh) => chinese() ? zh : en;
 
-// Two families of curves meet at the edges of the title.
-for (let i = 0; i < 34; i++) {
-  const t = i / 33;
-  const paths = [
-    ["#left-waves", `M-8 ${86 + t * 252} C 130 ${106 + t * 365} 176 ${426 - t * 242} 450 ${357 - t * 40}`],
-    ["#right-waves", `M-8 ${158 + t * 234} C 137 ${-32 + t * 356} 181 ${442 - t * 190} 480 ${323 - t * 40}`]
-  ];
-  for (const [selector, d] of paths) {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", d);
-    $(selector).append(path);
-  }
-}
-
 const menu = $("#menu-toggle");
 function showMenu(open) {
   $("nav").classList.toggle("open", open);
@@ -45,18 +31,18 @@ window.addEventListener("resize", markChapter);
 
 // The three files for each scene share the same coordinates and aspect ratio.
 const scenes = [
+  ["stripe", "DeMMI-RF", "IR stripes", "红外条纹",
+    "The fused image suppresses vertical stripes while retaining both pedestrians at the crossing.",
+    "融合图抑制了车身上的竖向条纹，同时保留了路口两位行人的轮廓。"],
   ["noise25", "DeMMI-RF", "Noise σ25", "噪声 σ25",
-    "Look behind the trees. The infrared image reveals two people beyond the parked cars.",
-    "留意树后的区域，红外图能清楚显示停放车辆后面的两个人。"],
+    "Two people behind the parked cars are easier to see in the infrared and fused images.",
+    "在红外图和融合图中，停放车辆后面的两个人更清晰。"],
   ["blur", "DeMMI-RF", "Defocus", "失焦模糊",
     "Compare the outline of the rider and the front of the car against the blurred headlights.",
     "对比模糊车灯附近的骑车人轮廓和汽车前部。"],
   ["haze", "DeMMI-RF", "Haze", "雾霾",
     "Follow the curb and the cyclist through the haze beside the parked trucks.",
     "观察雾中路缘的线条以及停放车辆旁的骑车人。"],
-  ["stripe", "DeMMI-RF", "IR stripes", "红外条纹",
-    "Check the vertical stripes in the infrared image and the pedestrians crossing the road.",
-    "对比红外图中的竖向条纹和穿过道路的行人。"],
   ["noise15", "DeMMI-RF", "Noise σ15", "噪声 σ15",
     "Inspect the riders in the sunlit street and the edges of the parked cars.",
     "观察阳光下街道上的骑车人和停放车辆的边缘。"],
@@ -85,7 +71,8 @@ function selectButton(buttons, index) {
 }
 
 function renderSceneText() {
-  const [, dataset, name, zh, caption, zhCaption] = scenes[sceneIndex];
+  const [key, dataset, name, zh, caption, zhCaption] = scenes[sceneIndex];
+  comparison.dataset.scene = key;
   const title = dataset + " · " + local(name, zh).replace("σ", "σ = ");
   $("#scene-label").textContent = title;
   $("#inspector-title").textContent = title;
@@ -99,6 +86,8 @@ function renderSceneText() {
     frame.setAttribute("aria-label", local("Pin linked zoom on ", "固定联动放大区域，") + images[i].alt);
   });
   selectButton($$(".scenes button"), sceneIndex);
+  $("#current-scene").textContent = [sceneIndex + 1, scenes.length].map(n => String(n).padStart(2, "0")).join(" / ");
+  updateComparison();
   updateHint();
 }
 
@@ -110,8 +99,7 @@ async function changeScene(index) {
     img.src = `assets/scenes/${key}-${suffix}`;
     return img;
   });
-  triptych.setAttribute("aria-busy", "true");
-  $("#compare").disabled = true;
+  viewer.setAttribute("aria-busy", "true");
   $("#scene-label").textContent = local("Loading ", "载入中 ") + scenes[index][1] + "…";
   try {
     // Change all panels together, even on a slow connection.
@@ -121,13 +109,11 @@ async function changeScene(index) {
     sceneIndex = index;
     images.forEach((img, i) => { img.src = next[i].src; });
     renderSceneText();
+    if (!inspector.open) revealThumbnail();
   } catch {
     if (id === changeId) $("#scene-label").textContent = local("Could not load scene. Try again.", "场景载入失败，请重试。");
   } finally {
-    if (id === changeId) {
-      triptych.removeAttribute("aria-busy");
-      $("#compare").disabled = false;
-    }
+    if (id === changeId) viewer.removeAttribute("aria-busy");
   }
 }
 scenes.forEach(([key], i) => {
@@ -141,6 +127,12 @@ scenes.forEach(([key], i) => {
 });
 
 function updateHint() {
+  if (triptych.hidden) {
+    $("#hint use").setAttribute("href", "#drag");
+    $("#hint span").textContent = local("Drag the divider to compare", "拖动分界线对比输入与融合结果");
+    return;
+  }
+  $("#hint use").setAttribute("href", "#zoom");
   const touch = matchMedia("(hover: none)").matches;
   $("#hint span").textContent = pinned
     ? local("Select again to unpin", "再次点击取消固定")
@@ -208,26 +200,80 @@ document.addEventListener("keydown", event => {
 });
 window.addEventListener("resize", () => { if (pinned) showLens(...position); });
 
-// The native range supports dragging, tapping, arrow keys and Home/End.
+// The large preview and its full-frame dialog share one set of images and controls.
+const viewer = $("#viewer");
 const inspector = $("#inspector");
+const comparison = $("#comparison");
 const range = $(".split-view input");
-const inputs = $$("#inspector .segmented button");
-function compareInput(i) {
-  selectButton(inputs, i);
-  $(".split-view .source").src = images[i].src;
-  $(".split-view .source").alt = inputs[i].textContent;
-  $(".split-view .tag").textContent = inputs[i].textContent;
+const inputs = $$(".sources button");
+const modes = $$(".modes button");
+let selectedChannel = null;
+
+function updateComparison() {
+  // Start with the degraded input until the viewer explicitly chooses a channel.
+  const channel = selectedChannel ?? (comparison.dataset.scene === "stripe" ? 1 : 0);
+  const button = inputs.find(item => Number(item.dataset.channel) === channel);
+  for (const input of inputs) input.setAttribute("aria-pressed", String(input === button));
+  $(".source").src = images[channel].src;
+  $(".source").alt = images[channel].alt;
+  $(".fused").src = images[2].src;
+  $(".fused").alt = images[2].alt;
+  range.setAttribute("aria-label", button.textContent + local(" image width (%)", "图像宽度（%）"));
 }
-range.oninput = () => $(".split-view").style.setProperty("--split", range.value + "%");
-inputs.forEach((button, i) => { button.onclick = () => compareInput(i); });
-$("#compare").onclick = () => {
+inputs.forEach(button => {
+  button.onclick = () => {
+    selectedChannel = Number(button.dataset.channel);
+    updateComparison();
+  };
+});
+range.oninput = () => comparison.style.setProperty("--split", range.value + "%");
+modes.forEach((button, index) => {
+  button.onclick = () => {
+    clearLens();
+    comparison.hidden = index === 1;
+    triptych.hidden = index === 0;
+    selectButton(modes, index);
+    updateHint();
+  };
+});
+
+function moveScene(direction) {
+  const index = (sceneIndex + direction + scenes.length) % scenes.length;
+  changeScene(index);
+}
+$("#next").onclick = () => moveScene(1);
+$("#previous").onclick = () => moveScene(-1);
+$("#expand-view").onclick = () => {
   clearLens();
-  $(".split-view img").src = images[2].src;
-  compareInput(0);
-  range.value = 50;
-  range.oninput();
+  inspector.append(viewer);
   inspector.showModal();
-  range.focus();
+  if (!comparison.hidden) range.focus();
+};
+inspector.onclose = () => {
+  clearLens();
+  $(".scenes").before(viewer);
+  revealThumbnail();
+  $("#expand-view").focus({preventScroll: true});
+};
+
+function revealThumbnail() {
+  const strip = $(".scenes");
+  const button = strip.children[sceneIndex];
+  const bounds = strip.getBoundingClientRect();
+  const thumb = button.getBoundingClientRect();
+  if (thumb.left < bounds.left || thumb.right > bounds.right) {
+    strip.scrollLeft += thumb.left - bounds.left + (thumb.width - bounds.width) / 2;
+  }
+}
+
+const labels = {
+  "#expand-view": ["Full image", "查看完整图像"],
+  "#previous": ["Previous scene", "上一组"],
+  "#next": ["Next scene", "下一组"],
+  ".sources": ["Input", "输入模态"],
+  ".modes": ["Comparison mode", "对比方式"],
+  ".scenes": ["Scene", "场景"],
+  "#chapters": ["Sections", "页面导航"],
 };
 
 const lightbox = $("#lightbox");
@@ -326,7 +372,10 @@ function changeLanguage(zh) {
   const toggle = $("#lang span");
   toggle.textContent = local("中文", "English");
   toggle.lang = local("zh-CN", "en");
-  range.setAttribute("aria-label", local("Input image width (%)", "输入图像显示宽度（%）"));
+  for (const [selector, names] of Object.entries(labels)) {
+    $(selector).setAttribute("aria-label", local(...names));
+  }
+  $("#expand-view").title = local(...labels["#expand-view"]);
   $$(".dismiss").forEach(el => el.setAttribute("aria-label", local("Close", "关闭")));
   menu.setAttribute("aria-label", local("Menu", "菜单"));
   renderSceneText();

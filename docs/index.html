@@ -28,100 +28,125 @@
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
     <symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5"/></symbol>
+    <symbol id="drag" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="columns" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
   </svg>
 
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#overview"><img src="assets/mark.svg" width="33" height="33" alt="">UADFuse</a>
+      <a class="brand" href="#gallery"><img src="assets/mark.svg" width="32" height="32" alt="">UADFuse</a>
+      <span class="venue">AAAI 2027</span>
       <nav id="chapters" aria-label="Sections">
-        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
-        <a href="#gallery" data-zh="图像对比">Gallery</a>
+        <a href="#gallery" aria-current="location" data-zh="效果对比">Gallery</a>
+        <a href="#overview" data-zh="论文">Paper</a>
         <a href="#method" data-zh="方法">Method</a>
         <a href="#results" data-zh="实验结果">Results</a>
         <a href="#citation" data-zh="引用">Citation</a>
       </nav>
       <button id="lang" type="button"><svg aria-hidden="true"><use href="#language"/></svg><span lang="zh-CN">中文</span></button>
+      <a class="repo" href="https://github.com/ggamaz/UADFuse" aria-label="GitHub" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg></a>
       <button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="chapters"><svg><use href="#menu"/></svg></button>
     </div>
   </header>
 
   <main>
-    <section class="intro" id="overview">
-      <svg class="waves" aria-hidden="true" viewBox="0 0 1440 480" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="wave-ink">
-            <stop stop-color="#448aff"/><stop offset=".46" stop-color="#86c8ff"/>
-            <stop offset="1" stop-color="#5a78ff" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="wave-lilac">
-            <stop stop-color="#a27afc"/><stop offset=".54" stop-color="#7285fe"/>
-            <stop offset="1" stop-color="#747bfc" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <g id="left-waves" stroke="url(#wave-ink)"></g>
-        <g id="right-waves" stroke="url(#wave-lilac)" transform="translate(1440,0) scale(-1,1)"></g>
-      </svg>
-      <div class="wrap">
-        <p class="venue" data-zh="AAAI 2027 已录用">Accepted at AAAI 2027</p>
-        <h1>
-          <span class="title">UADFuse</span><span class="sr">: </span>
-          <span class="subtitle"><span data-zh="面向鲁棒多模态图像融合的">Uncertainty-Aware Distillation Learning of</span> <span data-zh="生成先验的不确定性感知蒸馏">Generative Priors for Robust Multi-Modal Image Fusion</span></span>
-        </h1>
-        <div class="authors">
-          <a href="mailto:sunyiming@seu.edu.cn">Yiming Sun<sup>1,2<span title="Corresponding author">*</span></sup></a>
-          <a href="mailto:shengminsong@seu.edu.cn">Shengmin Song<sup>1</sup></a>
-          <a href="mailto:lixin_seu@seu.edu.cn">Xin Li<sup>1</sup></a>
-        </div>
-        <div class="affiliations">
-          <p><sup>1</sup>School of Automation, Southeast University</p>
-          <p><sup>2</sup>Hebei Key Laboratory of Low-Altitude Airspace Management and Embodied Intelligent Technology and Equipment</p>
-        </div>
-        <div class="actions">
-          <a href="assets/UADFuse.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#paper"/></svg><span data-zh="论文">Paper</span></a>
-          <a href="https://github.com/ggamaz/UADFuse" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg><span data-zh="代码">Code</span></a>
-          <a href="https://huggingface.co/nonameplease/UADFuse" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#weights"/></svg><span data-zh="权重">Weights</span></a>
-          <a href="#citation"><svg aria-hidden="true"><use href="#quote"/></svg>BibTeX</a>
+    <section class="wrap" id="gallery" aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <h1 id="gallery-title" data-zh="可见光与红外图像融合">Visible–infrared image fusion</h1>
+        <div class="view-tools">
+          <div class="segmented modes" role="group" aria-label="Comparison mode">
+            <button aria-pressed="true" aria-controls="comparison"><svg aria-hidden="true"><use href="#split"/></svg><span data-zh="滑动对比">Slider</span></button>
+            <button aria-pressed="false" aria-controls="panels"><svg aria-hidden="true"><use href="#columns"/></svg><span data-zh="三图联动">Three views</span></button>
+          </div>
+          <button id="expand-view" aria-label="Full image" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand"/></svg></button>
         </div>
       </div>
-    </section>
-
-    <section class="wrap" id="gallery" aria-label="Fusion gallery">
-      <div class="triptych" aria-describedby="hint">
-        <button class="frame" aria-pressed="false">
-          <img src="assets/scenes/noise25-vi.jpg" width="1280" height="1024" alt="Noisy night scene with a parked car" fetchpriority="high">
-          <span class="tag" data-zh="可见光">Visible</span><span class="lens"></span>
-        </button>
-        <button class="frame" aria-pressed="false">
-          <img src="assets/scenes/noise25-ir.jpg" width="1280" height="1024" alt="Infrared view of the same car" fetchpriority="high">
-          <span class="tag" data-zh="红外">Infrared</span><span class="lens"></span>
-        </button>
-        <button class="frame" aria-pressed="false">
-          <img src="assets/scenes/noise25-fused.png" width="1280" height="1024" alt="Student prediction for the night scene" fetchpriority="high">
-          <span class="tag">UADFuse</span><span class="lens"></span>
-        </button>
-      </div>
-      <div class="gallery-tools">
-        <span id="scene-label" aria-live="polite">DeMMI-RF · Noise σ = 25</span>
-        <span id="hint"><svg aria-hidden="true"><use href="#zoom"/></svg><span data-zh="移入可同步放大，点击固定位置">Hover to magnify · Click to pin</span></span>
-        <button id="compare"><svg aria-hidden="true"><use href="#split"/></svg><span data-zh="滑动对比">Compare</span></button>
+      <div id="viewer">
+        <div class="split-view" id="comparison">
+          <img class="fused" src="assets/scenes/stripe-fused.png" alt="UADFuse" fetchpriority="high">
+          <img class="source" src="assets/scenes/stripe-ir.jpg" alt="Infrared" fetchpriority="high">
+          <div class="divider"><svg aria-hidden="true"><use href="#drag"/></svg></div>
+          <input type="range" min="0" max="100" value="46" aria-label="Input image width (%)">
+          <div class="sources" role="group" aria-label="Input">
+            <button aria-pressed="true" data-channel="1" data-zh="红外">Infrared</button>
+            <button aria-pressed="false" data-channel="0" data-zh="可见光">Visible</button>
+          </div>
+          <span class="result-label"><img src="assets/mark.svg" width="18" height="18" alt="">UADFuse</span>
+        </div>
+        <div class="triptych" id="panels" aria-describedby="hint" hidden>
+          <button class="frame" aria-pressed="false">
+            <img src="assets/scenes/stripe-vi.jpg" width="1280" height="1024" alt="Visible image of a car at a crossing">
+            <span class="tag" data-zh="可见光">Visible</span><span class="lens"></span>
+          </button>
+          <button class="frame" aria-pressed="false">
+            <img src="assets/scenes/stripe-ir.jpg" width="1280" height="1024" alt="Infrared image with vertical stripes">
+            <span class="tag" data-zh="红外">Infrared</span><span class="lens"></span>
+          </button>
+          <button class="frame" aria-pressed="false">
+            <img src="assets/scenes/stripe-fused.png" width="1280" height="1024" alt="Fused image of the crossing">
+            <span class="tag">UADFuse</span><span class="lens"></span>
+          </button>
+        </div>
+        <div class="gallery-tools">
+          <div class="caption">
+            <strong id="scene-label" aria-live="polite">DeMMI-RF · IR stripes</strong>
+            <span id="observation"></span>
+          </div>
+          <div class="pager">
+            <button id="previous" aria-label="Previous scene"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <span id="current-scene">01 / 09</span>
+            <button id="next" aria-label="Next scene"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
       </div>
       <div class="scenes" role="group" aria-label="Scene"></div>
       <div class="gallery-foot">
-        <p id="observation" aria-live="polite"></p>
-        <a class="text-link" href="assets/comparison.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#paper"/></svg><span data-zh="查看全部方法对比（PDF）">All methods (PDF)</span></a>
+        <span id="hint"><svg aria-hidden="true"><use href="#drag"/></svg><span data-zh="拖动分界线对比输入与融合结果">Drag to compare the input and fused image</span></span>
+        <a class="text-link" href="assets/comparison.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#paper"/></svg><span data-zh="全部方法对比（PDF）">All methods (PDF)</span></a>
       </div>
-      <p class="gallery-credit"><span data-zh="六组 DeMMI-RF 样例取自">The six DeMMI-RF examples use frames from</span> <a href="https://bupt-ai-cz.github.io/LLVIP/">LLVIP</a><span data-zh="。展示图与论文表格采用了不同的实验权重。">. The gallery and benchmark table use different experimental checkpoints.</span></p>
+    </section>
+
+    <section class="intro wrap" id="overview">
+      <p class="conference" data-zh="AAAI 2027 已录用">Accepted at AAAI 2027</p>
+      <h2><span class="title">UADFuse</span><span data-zh="：面向鲁棒多模态图像融合的生成先验不确定性感知蒸馏">: Uncertainty-Aware Distillation Learning of Generative Priors for Robust Multi-Modal Image Fusion</span></h2>
+      <div class="authors">
+        <a href="mailto:sunyiming@seu.edu.cn">Yiming Sun<sup>1,2<span title="Corresponding author">*</span></sup></a>
+        <a href="mailto:shengminsong@seu.edu.cn">Shengmin Song<sup>1</sup></a>
+        <a href="mailto:lixin_seu@seu.edu.cn">Xin Li<sup>1</sup></a>
+      </div>
+      <div class="affiliations">
+        <p><sup>1</sup>School of Automation, Southeast University</p>
+        <p><sup>2</sup>Hebei Key Laboratory of Low-Altitude Airspace Management and Embodied Intelligent Technology and Equipment</p>
+      </div>
+      <div class="actions">
+        <a href="assets/UADFuse.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#paper"/></svg><span data-zh="论文">Paper</span></a>
+        <a href="https://github.com/ggamaz/UADFuse" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg><span data-zh="代码">Code</span></a>
+        <a href="https://huggingface.co/nonameplease/UADFuse" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#weights"/></svg><span data-zh="权重">Weights</span></a>
+        <a href="#citation"><svg aria-hidden="true"><use href="#quote"/></svg>BibTeX</a>
+      </div>
+      <div class="prose">
+        <h3 data-zh="摘要">Abstract</h3>
+        <p data-zh="在夜间、雾天或强噪声下，可见光与红外图像往往同时退化。扩散模型可以恢复细节，但多次生成的纹理可能互相矛盾。UADFuse 利用这些差异估计每个像素的不确定性，在没有理想融合图作为真值时，为学生模型提供监督。">Noise, blur and haze can obscure different parts of the same scene in visible and infrared images. A diffusion model can restore missing detail, but its predictions may disagree about fine textures. UADFuse uses this disagreement to train a fusion network without a ground-truth fused image.</p>
+        <p data-zh="我们从教师离线生成的候选图中选出一张参考图。候选图一致时，学生更多地学习参考图；分歧较大时，学生更依赖传感器输入。推理时只运行学生网络，一次前向计算即可完成复原与融合。">We rank the teacher’s offline samples and select one reference. Where the samples agree, the student learns from that reference. Where they disagree, it draws more heavily on the two sensor images. At inference, the student restores and fuses an image pair in one forward pass.</p>
+      </div>
     </section>
 
     <section class="section wrap" id="method">
-      <div class="prose">
-        <h2 data-zh="摘要">Abstract</h2>
-        <p data-zh="在夜间、雾天或强噪声下，可见光和红外图像都可能丢失细节。生成模型能补全缺失的信息，也可能在原本没有边缘的位置生成边缘。UADFuse 利用多次生成之间的差异，决定学生模型在每个像素上应该多大程度地相信教师。">At night or in heavy haze, neither a visible camera nor an infrared sensor captures every detail. A generative model can recover missing structure, but it can also invent edges. UADFuse uses disagreement across repeated generations to decide how much the student should trust the teacher at each pixel.</p>
-        <p data-zh="教师在训练前离线生成多张候选图。学生在候选图一致的位置学习高质量参考图，在候选图分歧较大的位置更多保留输入信息。推理时只需学生网络一次前向计算，即可完成复原与融合。">The teacher generates several candidates offline. Where they agree, the student learns from a high-quality reference. Where they differ, it relies more on the original sensor measurements. At inference, the student restores and fuses a new pair in one forward pass.</p>
+      <h2 data-zh="不确定性感知蒸馏">Uncertainty-aware distillation</h2>
+      <div class="uncertainty">
+        <div>
+          <h3 data-zh="哪些细节值得相信？">Which details can the student trust?</h3>
+          <p data-zh="红圈内的行人在多次生成中保持一致，学生保留了这一热目标。黄框内的细枝和信号灯附近，教师生成的细节随采样发生变化。不确定性图中的亮区提示学生多依赖输入，减少虚假边缘。">The pedestrian circled in red is consistent across samples. The student keeps this thermal cue. Near the branches and traffic light marked in yellow, the teacher invents details. Bright regions in the uncertainty map steer the student back to the inputs.</p>
+        </div>
+        <a class="enlarge" href="assets/figures/uncertainty.png">
+          <img src="assets/figures/uncertainty.png" loading="lazy" alt="A pedestrian, branches and traffic light in the source pair, selected prior, uncertainty map and student output" width="2200" height="1250">
+          <svg aria-hidden="true"><use href="#expand"/></svg>
+        </a>
       </div>
       <div class="block">
-        <h2 data-zh="方法">Method</h2>
+        <h3 data-zh="模型框架">Framework</h3>
         <figure>
           <a class="enlarge" href="assets/figures/framework.png">
             <img src="assets/figures/framework.png" loading="lazy" alt="Offline teacher sampling, reference selection and uncertainty-weighted student training" width="2200" height="1216">
@@ -142,16 +167,6 @@
             <p data-zh="候选图的逐像素方差决定监督权重。高不确定性区域更依赖输入的梯度、强度和可见光色度。">Pixel variance across the four samples sets the training weights. At uncertain pixels, the loss gives more weight to source gradients, intensity and visible color.</p>
           </div>
         </div>
-      </div>
-      <div class="uncertainty">
-        <div>
-          <h3 data-zh="哪些细节值得相信？">Which details can the student trust?</h3>
-          <p data-zh="红圈内的行人在多次生成中保持一致，学生保留了这一热目标。黄框内的细枝和信号灯附近，教师生成的细节随采样发生变化。不确定性图中的亮区提示学生多依赖输入，减少虚假边缘。">The pedestrian circled in red is consistent across samples. The student keeps this thermal cue. Near the branches and traffic light marked in yellow, the teacher invents details. Bright regions in the uncertainty map steer the student back to the inputs.</p>
-        </div>
-        <a class="enlarge" href="assets/figures/uncertainty.png">
-          <img src="assets/figures/uncertainty.png" loading="lazy" alt="A pedestrian, branches and traffic light in the source pair, selected prior, uncertainty map and student output" width="2200" height="1250">
-          <svg aria-hidden="true"><use href="#expand"/></svg>
-        </a>
       </div>
     </section>
 
@@ -222,11 +237,12 @@
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
 }</code></pre>
+      <p class="gallery-credit fine"><span data-zh="DeMMI-RF 的六组样例来自">The six DeMMI-RF examples use frames from</span> <a href="https://bupt-ai-cz.github.io/LLVIP/">LLVIP</a><span data-zh="。论文表格、样例和发布模型使用了不同的实验权重。">. The table, gallery and public model use different experimental checkpoints.</span></p>
     </section>
   </main>
   <footer>
     <div class="wrap">
-      <a class="brand" href="#overview"><img src="assets/mark.svg" width="27" height="27" alt="">UADFuse</a>
+      <a class="brand" href="#gallery"><img src="assets/mark.svg" width="27" height="27" alt="">UADFuse</a>
       <span><span data-zh="* 通讯作者">* Corresponding author</span> · <a href="mailto:sunyiming@seu.edu.cn">Yiming Sun</a></span>
     </div>
   </footer>
@@ -235,17 +251,6 @@
     <div class="dialog-bar">
       <strong id="inspector-title"></strong>
       <button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
-    </div>
-    <div class="segmented" role="group" aria-label="Input">
-      <button aria-pressed="true" data-zh="可见光">Visible</button>
-      <button aria-pressed="false" data-zh="红外">Infrared</button>
-    </div>
-    <div class="split-view">
-      <img alt="UADFuse">
-      <img class="source" alt="">
-      <span class="tag"></span><span class="tag">UADFuse</span>
-      <div class="divider"><svg aria-hidden="true"><use href="#split"/></svg></div>
-      <input type="range" min="0" max="100" value="50" aria-label="Input image width (%)">
     </div>
   </dialog>
   <dialog id="lightbox" aria-label="Figure">

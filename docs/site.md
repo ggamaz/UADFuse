@@ -6,7 +6,13 @@ The static site in [index.html](index.html) runs directly from disk or over HTTP
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-The deployable files are `index.html`, `style.css`, `page.js`, `benchmarks.js` and `assets/`. Keep their relative paths. For a GitHub Pages deployment from the repository, select `main` and `/docs` as the branch and directory. The empty `.nojekyll` file enables plain static hosting. The site has no package installation step, analytics, external scripts or inference server.
+The page uses `index.html`, `style.css`, `page.js`, `benchmarks.js` and `assets/`. Keep their relative paths. The site works offline without a build step, external scripts or an inference server.
+
+## Explore the results
+
+The gallery opens on an infrared image with stripe noise. Drag the divider or use the arrow keys to compare the input on the left with UADFuse on the right. Select **Visible** to switch the left side to the RGB camera. Use the thumbnails or arrows to change scenes.
+
+The wide slider shows the same crop from both images. Use the expand button to see the full frame. **Three views** shows both inputs alongside the fused image. Hover or tap to magnify the same location in all three views. Click to pin the magnifier, use the arrow keys to move it and press Escape to release it.
 
 ## Paper and experiments
 
@@ -38,4 +44,4 @@ The diagrams in `assets/figures/` are PNG exports of the supplied framework, unc
 
 Edit English copy and its Chinese translation together in `index.html` and `page.js`. For a new scene, add matching `-vi.jpg`, `-ir.jpg` and `-fused.png` files in `assets/scenes/`, a preview in `assets/thumbs/`, and an entry in the scenes array. If the default scene changes, update the initial three image links in the HTML.
 
-After edits, inspect both languages on narrow and wide screens. Check that the three views switch together, the magnifier follows the same feature across views, both inputs work in Compare, each benchmark shows the expected values, and the PDF links and citation copy work.
+After edits, inspect both languages on narrow and wide screens. Check that the slider and full-frame view retain the selected channel and divider position, the magnifier follows the same feature in all three images, each benchmark shows the expected values, and the PDF links and citation copy work.

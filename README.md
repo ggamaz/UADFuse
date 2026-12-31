@@ -1,99 +1,123 @@
-# UADFuse
+<h1 align="center">UADFuse</h1>
 
-**Uncertainty-Aware Distillation Learning of Generative Priors for Robust Multi-Modal Image Fusion**
+<p align="center">
+  <strong>Joint restoration and fusion of visible and infrared images in a single pass</strong><br>
+  <a href="docs/assets/UADFuse.pdf">AAAI 2027 Paper</a> ·
+  <a href="https://huggingface.co/nonameplease/UADFuse">Pretrained models</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/training.md">Training</a> ·
+  <a href="#citation">BibTeX</a> ·
+  <a href="docs/README_zh.md">中文</a>
+</p>
 
-Yiming Sun, Shengmin Song and Xin Li
+<table>
+  <thead>
+    <tr><th width="33.33%" align="center">Visible</th><th width="33.33%" align="center">Infrared</th><th width="33.33%" align="center">UADFuse</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="docs/assets/scenes/stripe-vi.jpg" alt="Car and pedestrians at a crossing"></td>
+      <td><img src="docs/assets/scenes/stripe-ir.jpg" alt="Vertical stripes across the thermal image"></td>
+      <td><img src="docs/assets/scenes/stripe-fused.png" alt="Fused view of the car and pedestrians"></td>
+    </tr>
+    <tr>
+      <td><img src="docs/assets/scenes/noise25-vi.jpg" alt="Noisy night scene with a parked car"></td>
+      <td><img src="docs/assets/scenes/noise25-ir.jpg" alt="Pedestrians behind parked cars"></td>
+      <td><img src="docs/assets/scenes/noise25-fused.png" alt="Fused view of the pedestrians and the parked car"></td>
+    </tr>
+  </tbody>
+</table>
 
-**Accepted at AAAI 2027**
+**DeMMI-RF examples.** From top to bottom, infrared stripe noise and visible image noise on [LLVIP](https://bupt-ai-cz.github.io/LLVIP/) frames. [Compare all methods (PDF)](docs/assets/comparison.pdf).
 
-[Paper (PDF)](docs/assets/UADFuse.pdf) · [Project page](#project-page) · [Hugging Face](https://huggingface.co/nonameplease/UADFuse) · [BibTeX](docs/assets/UADFuse.bib) · [中文说明](docs/README_zh.md) · [Model weights](weights/README.md) · [Data and training](docs/training.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+Open `docs/index.html` locally to explore nine scenes with a comparison slider and synchronized zoom. [Viewing instructions](docs/site.md).
 
-UADFuse restores and fuses aligned visible and infrared images. A diffusion teacher generates several candidate restorations per pair. Agreement between candidates determines how strongly a dual-encoder Restormer student follows the teacher at each pixel.
+## Paper
 
-**For inference, download only the [student weights](https://huggingface.co/nonameplease/UADFuse/resolve/main/student.pth) (141 MiB).** The [diffusion teacher](https://huggingface.co/nonameplease/UADFuse/resolve/main/teacher.pt) is available separately for generating supervision. This repository includes training, inference, data preparation, evaluation and tests.
+**[UADFuse: Uncertainty-Aware Distillation Learning of Generative Priors for Robust Multi-Modal Image Fusion](docs/assets/UADFuse.pdf)**<br>
+Yiming Sun, Shengmin Song and Xin Li · AAAI 2027
 
-```mermaid
-flowchart LR
-    A[Visible + infrared] --> B[Diffusion teacher]
-    B --> C[Multi-seed candidates]
-    C --> D[Ranked reference]
-    C --> E[Pixel confidence]
-    D --> F[Student training]
-    E --> F
-    A --> F
-    F --> G[Student weights]
-    G --> H[Student inference]
-    I[New image pair] --> H
-    H --> J[Fused RGB image]
-```
+A diffusion teacher generates several possible restorations for each image pair. We select a reference by ranking the candidates and measure how much they disagree at each pixel. Where samples agree, the student learns from the reference. At uncertain edges and textures, it relies more on the sensor inputs. **Only the student runs at inference time.**
 
-## Project page
+![UADFuse framework showing offline teacher sampling, reference selection, uncertainty estimation and student distillation](docs/assets/figures/framework.png)
 
-Open [docs/index.html](docs/index.html) locally or serve the bilingual site from the repository root with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`. Visit [localhost:8000](http://127.0.0.1:8000/) to compare the two inputs and student predictions across nine scenes. The table shows the paper's reported results, independent of any local training run.
+## Quick start
 
-The site uses only relative asset paths and needs no build. For GitHub Pages, the publishing source is the `/docs` folder on `main`. See [site notes](docs/site.md) for asset provenance and maintenance.
-
-## Getting started
-
-Run all commands from the repository root. The reference environment is Linux, Python 3.12, PyTorch 2.8 and torchvision 0.23. Use matching PyTorch and torchvision builds for your platform.
+Use Python 3.12 with PyTorch 2.8 and torchvision 0.23. The following commands download the [student checkpoint](https://huggingface.co/nonameplease/UADFuse/resolve/main/student.pth) (141 MiB) and fuse an included M3SVD pair.
 
 ```bash
+git clone https://github.com/ggamaz/UADFuse.git
+cd UADFuse
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-| Goal | Additional installation |
-| --- | --- |
-| Student training and inference, reference selection and confidence maps | None |
-| Diffusion teacher training or sampling | `python -m pip install -r requirements-teacher.txt` |
-| All 25 evaluation metrics | `python -m pip install -r requirements-metrics.txt` |
-| CPU tests and lint | `python -m pip install -r requirements-dev.txt` |
-
-### Check the installation without downloading weights
-
-```bash
-python -m pip install -r requirements-dev.txt
-OMP_NUM_THREADS=2 python -m pytest -q
-```
-
-The [distillation tests](tests/test_distillation.py) check how disagreement between teacher samples affects confidence and how confidence steers student gradients. The [pipeline test](tests/test_pipeline.py) uses a small stand-in for the diffusion teacher. It runs candidate selection, student training and checkpoint resume on CPU, then compares single-image and directory predictions pixel by pixel.
-
-### Fuse a single pair
-
-Download the student and try the included M3SVD pair. For your own checkpoint, set `--model_path` to its path. See the [weights guide](weights/README.md) for checksums and teacher setup.
-
-```bash
 curl -fL https://huggingface.co/nonameplease/UADFuse/resolve/main/student.pth -o weights/student.pth
+
 python -m uadfuse.student.infer --model_path weights/student.pth \
   --vi_path docs/assets/scenes/m3svd-vi.jpg \
   --ir_path docs/assets/scenes/m3svd-ir.jpg \
   --output_path outputs/m3svd.png
 ```
 
-The visible image is read as RGB and the infrared image as grayscale. Inputs must be aligned and have the same dimensions. Padding is removed before saving the fused RGB image. Use `--device cpu` or `--device cuda:0` to select a device. For a custom architecture, pass `--config runs/student/effective_config.yaml` from the same training run.
+Open `outputs/m3svd.png` to see the fused RGB image. To use your own pair, supply aligned inputs of the same size. The visible image is read as RGB and the infrared image as grayscale. Append `--device cpu` or `--device cuda:0` to select a device.
 
-### Fuse folders
+<details>
+<summary><strong>Batch inference and custom checkpoints</strong></summary>
 
 ```bash
 python -m uadfuse.student.infer --model_path weights/student.pth \
   --vi_dir data/test/vi --ir_dir data/test/ir --output_dir outputs/test
 ```
 
-Folders are searched recursively. Matching first uses the relative path, then the filename stem in the same subfolder. Output PNGs keep the visible image's subfolder structure. Unmatched inputs and duplicate output names are reported. For several datasets, use equal-length lists with `--vi_dirs`, `--ir_dirs` and `--output_dirs`.
+Files are paired by relative path, then by stem within each subfolder. Output PNGs follow the visible folder structure. Use `--vi_dirs`, `--ir_dirs` and `--output_dirs` for several datasets. For a custom model, pass the matching `--config runs/student/effective_config.yaml` and `--model_path`.
+
+</details>
+
+## Results
+
+Student results from Table 1. Arrows indicate the preferred direction. The DeMMI-RF table, examples and released weights use different checkpoints. Outputs may vary.
+
+| Dataset | QNCIE ↑ | SCD ↑ | N<sub>abf</sub> ↓ | SSIM ↑ | MUSIQ ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| DeMMI-RF | 0.8896 | 1.8956 | 0.0026 | 0.6542 | 44.5626 |
+| EMS | 0.8779 | 1.8137 | 0.0111 | 0.6412 | 42.4914 |
+| DVTOD | 0.8563 | 1.6189 | 0.0016 | 0.5451 | 28.2839 |
+| M3SVD | 0.8835 | 1.8191 | 0.0089 | 0.6624 | 51.6021 |
+
+On one DeMMI-RF pair, the student took **43.30 ms** on an RTX 4090, compared with **479.40 ms** for the four-step teacher (**11.1×** speedup, Table 6).
 
 ## Training and evaluation
 
-The [training guide](docs/training.md) covers synthetic degradations, teacher initialization and LoRA fine-tuning, multi-seed sampling, uncertainty and confidence, student distillation, checkpoints and evaluation. If teacher outputs are already available, start with postprocessing. For an input-only baseline, train the student with `--distill_mode source_only --source_loss_source input`.
-
-| Component | Purpose |
+| Task | Resources |
 | --- | --- |
-| [uadfuse/manifest.py](uadfuse/manifest.py) | Validate alignment and write a shared JSON manifest |
-| [uadfuse/teacher](uadfuse/teacher) | Qwen3.5, connector, SD3 transformer, sampling and supervision |
-| [uadfuse/student](uadfuse/student) | Dual encoders, late fusion, decoder, losses and inference |
-| [uadfuse/metrics](uadfuse/metrics) | Image fusion metrics shared by the teacher and student |
-| [configs](configs) | Standard, alternate and CPU test configurations |
+| Prepare paired images | [Dataset layout and manifests](docs/training.md#1-prepare-aligned-data) |
+| Generate references and confidence maps | [Teacher checkpoint and dependencies](weights/README.md#teacher-sampling) · [Sampling](docs/training.md#3-generate-candidates) |
+| Train and evaluate the student | [Training guide](docs/training.md) · [Student configuration](configs/student.yaml) |
+| Verify downloads | [SHA-256 checksums](weights/README.md#verify-downloads) |
+
+<details>
+<summary><strong>Run the CPU tests</strong></summary>
+
+The tests exercise uncertainty estimation, distillation, checkpoint resume and inference on synthetic data.
+
+```bash
+python -m pip install -r requirements-dev.txt
+OMP_NUM_THREADS=2 python -m pytest -q
+```
+
+</details>
+
+## Citation
+
+```bibtex
+@inproceedings{sun2027uadfuse,
+  title     = {{UADFuse}: Uncertainty-Aware Distillation Learning of Generative Priors for Robust Multi-Modal Image Fusion},
+  author    = {Sun, Yiming and Song, Shengmin and Li, Xin},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```
 
 ## License and acknowledgments
 
-The original project carries the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for adapted components and model dependencies. This work builds on Restormer, Qwen3.5, UniPic2, DeepGen, Diffusers, Transformers, PEFT, PyIQA and pytorch-msssim.
+The original UADFuse code is released under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) and the [model card](https://huggingface.co/nonameplease/UADFuse) for upstream licenses and dataset terms. We thank the authors of [Restormer](https://github.com/swz30/Restormer), [Qwen3.5](https://huggingface.co/Qwen/Qwen3.5-0.8B), [UniPic2](https://huggingface.co/Skywork/UniPic2-SD3.5M-Kontext-2B), DeepGen, Diffusers, Transformers, PEFT, PyIQA and pytorch-msssim.

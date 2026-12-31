@@ -1,39 +1,56 @@
-# UADFuse 中文使用说明
+<h1 align="center">UADFuse</h1>
 
-**UADFuse 已被 AAAI 2027 录用。**
+<p align="center">
+  <strong>一次前向计算，联合复原并融合可见光与红外图像</strong><br>
+  <a href="assets/UADFuse.pdf">AAAI 2027 论文</a> ·
+  <a href="https://huggingface.co/nonameplease/UADFuse">预训练权重</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#训练和蒸馏">训练</a> ·
+  <a href="assets/UADFuse.bib">BibTeX</a> ·
+  <a href="../README.md">English</a>
+</p>
 
-[论文 PDF](assets/UADFuse.pdf) · [项目主页](index.html) · [Hugging Face 权重](https://huggingface.co/nonameplease/UADFuse) · [BibTeX](assets/UADFuse.bib) · [English](../README.md) · [完整训练参数与数据格式](training.md) · [第三方声明](../THIRD_PARTY_NOTICES.md)
+<table>
+  <thead>
+    <tr><th width="33.33%" align="center">可见光</th><th width="33.33%" align="center">红外</th><th width="33.33%" align="center">UADFuse</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="assets/scenes/stripe-vi.jpg" alt="夜间路口的汽车和行人"></td>
+      <td><img src="assets/scenes/stripe-ir.jpg" alt="带竖向条纹的红外图"></td>
+      <td><img src="assets/scenes/stripe-fused.png" alt="车辆和行人的融合结果"></td>
+    </tr>
+    <tr>
+      <td><img src="assets/scenes/noise25-vi.jpg" alt="可见光图像中的夜间噪声"></td>
+      <td><img src="assets/scenes/noise25-ir.jpg" alt="停放车辆后面的行人"></td>
+      <td><img src="assets/scenes/noise25-fused.png" alt="车辆和树后行人的融合结果"></td>
+    </tr>
+  </tbody>
+</table>
 
-本地打开 `docs/index.html`，或在仓库根目录执行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，访问 [本地主页](http://127.0.0.1:8000/)。右上角可切换中文。页面提供九组图像联动放大、滑动对比和四个数据集的论文结果。[维护说明](site.md)列出了图像及表格来源。
+两组 DeMMI-RF 样例均取自 [LLVIP](https://bupt-ai-cz.github.io/LLVIP/)，从上到下分别为红外条纹干扰、可见光噪声。[全部方法对比（PDF）](assets/comparison.pdf)
 
-UADFuse 对已配准的可见光和红外图像进行联合复原与融合。训练时，扩散教师用不同随机种子生成多张候选图，从中选择参考图，并根据逐像素差异估计置信度。学生模型采用双编码器 Restormer，分别提取两种模态的特征，在低分辨率特征层进行融合，再解码为 RGB 图像。
+下载仓库后，直接打开 `docs/index.html` 即可浏览九组样例。拖动分界线对比输入和融合结果，切换到「三图联动」即可同步放大相同位置。[本地浏览说明](site.md)
 
-**推理只需下载[学生权重](https://huggingface.co/nonameplease/UADFuse/resolve/main/student.pth)（141 MiB）。** 生成蒸馏监督时再下载[教师权重](https://huggingface.co/nonameplease/UADFuse/resolve/main/teacher.pt)（7.29 GiB）并准备基础模型。
+## 论文
 
-## 环境和自检
+**[UADFuse: Uncertainty-Aware Distillation Learning of Generative Priors for Robust Multi-Modal Image Fusion](assets/UADFuse.pdf)**<br>
+Yiming Sun、Shengmin Song、Xin Li · AAAI 2027
 
-所有命令均在仓库根目录执行。参考环境为 Linux、Python 3.12、PyTorch 2.8 和 torchvision 0.23。
+训练时，扩散教师为每对图像生成多张候选图。我们从中选出参考图，再根据候选图之间的差异估计逐像素置信度。候选图一致的区域，学生更多地学习参考图。分歧较大的区域，学生更依赖传感器输入。**推理时只运行学生模型。**
+
+![离线教师采样、参考图选择、不确定性估计和学生蒸馏](assets/figures/framework.png)
+
+## 快速开始
+
+在 Linux 下使用 Python 3.12、PyTorch 2.8 和 torchvision 0.23。以下命令会下载[学生权重](https://huggingface.co/nonameplease/UADFuse/resolve/main/student.pth)（141 MiB），并融合仓库自带的 M3SVD 样例。
 
 ```bash
+git clone https://github.com/ggamaz/UADFuse.git
+cd UADFuse
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-以下 CPU 测试使用合成输入，无需数据集和预训练权重。[蒸馏测试](../tests/test_distillation.py)检查教师候选图之间的差异如何影响置信度，以及置信度如何改变学生模型的梯度。[端到端测试](../tests/test_pipeline.py)用轻量采样器模拟扩散教师，实际执行候选图选择、学生训练和断点恢复，再逐像素比较单图与目录推理的输出。
-
-```bash
-python -m pip install -r requirements-dev.txt
-OMP_NUM_THREADS=2 python -m pytest -q
-```
-
-## 使用训练好的学生模型
-
-下面的命令会下载学生权重并处理仓库自带的 M3SVD 样例。使用自己的权重时，跳过下载并将 `--model_path` 指向相应文件。论文表格和部分展示图使用了不同的实验权重，实际输出可能略有差异。详见[权重与校验说明](../weights/README.md)。
-
-单对图像的尺寸必须相同。模型保留可见光颜色，将红外图读作单通道，输出恢复至输入尺寸。可以用 `--device cpu` 切换到 CPU。
-
-```bash
 curl -fL https://huggingface.co/nonameplease/UADFuse/resolve/main/student.pth -o weights/student.pth
 python -m uadfuse.student.infer --model_path weights/student.pth \
   --vi_path docs/assets/scenes/m3svd-vi.jpg \
@@ -41,12 +58,27 @@ python -m uadfuse.student.infer --model_path weights/student.pth \
   --output_path outputs/m3svd.png
 ```
 
+输出文件为 `outputs/m3svd.png`。输入时请使用已配准且尺寸相同的图像对。模型读取 RGB 可见光图和单通道红外图，可用 `--device cpu` 或 `--device cuda:0` 指定设备。自备权重时，跳过下载并将 `--model_path` 指向对应文件。
+
 批量推理会按相对子目录和文件名匹配图像，允许扩展名不同。若使用了自定义网络结构，请追加 `--config runs/student/effective_config.yaml`。
 
 ```bash
 python -m uadfuse.student.infer --model_path weights/student.pth \
   --vi_dir data/test/vi --ir_dir data/test/ir --output_dir outputs/test
 ```
+
+## 实验结果
+
+下表摘自论文表 1，箭头表示改善方向。DeMMI-RF 表格、展示图和公开模型采用了不同的实验权重，输出可能有差异。
+
+| 数据集 | QNCIE ↑ | SCD ↑ | N<sub>abf</sub> ↓ | SSIM ↑ | MUSIQ ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| DeMMI-RF | 0.8896 | 1.8956 | 0.0026 | 0.6542 | 44.5626 |
+| EMS | 0.8779 | 1.8137 | 0.0111 | 0.6412 | 42.4914 |
+| DVTOD | 0.8563 | 1.6189 | 0.0016 | 0.5451 | 28.2839 |
+| M3SVD | 0.8835 | 1.8191 | 0.0089 | 0.6624 | 51.6021 |
+
+论文表 6 在 RTX 4090 上测得每对 DeMMI-RF 图像的推理耗时为学生 **43.30 ms**、四步扩散教师 **479.40 ms**，学生推理速度为教师的 **11.1 倍**。
 
 ## 训练和蒸馏
 
@@ -109,3 +141,19 @@ python -m uadfuse.student.train --config configs/student.yaml \
 - 没有验证集可加 `--val_every 0`。仅检查训练流程时，使用 `configs/student_smoke.yaml` 跑两步即可。小模型权重只适配该配置。
 - 断点续训使用 `--resume runs/student/checkpoint_last.pth`。推理可以加载 `last.pth`、`best.pth` 或完整训练断点。
 - 默认评估输出 PSNR 和 SSIM。执行 `python -m pip install -r requirements-metrics.txt` 后，给评估命令添加 `--full_metrics --save_path outputs/eval` 可输出 25 项指标及 CSV 汇总。首次使用无参考指标时可能下载额外权重。
+
+<details>
+<summary><strong>运行 CPU 测试</strong></summary>
+
+以下 CPU 测试使用合成输入，无需数据集和预训练权重。[蒸馏测试](../tests/test_distillation.py)检查教师候选图之间的差异如何影响置信度，以及置信度如何改变学生模型的梯度。[端到端测试](../tests/test_pipeline.py)用轻量采样器模拟扩散教师，实际执行候选图选择、学生训练和断点恢复，再逐像素比较单图与目录推理的输出。
+
+```bash
+python -m pip install -r requirements-dev.txt
+OMP_NUM_THREADS=2 python -m pytest -q
+```
+
+</details>
+
+## 引用与许可
+
+[下载 BibTeX](assets/UADFuse.bib) · [MIT 许可](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md) · [模型许可](https://huggingface.co/nonameplease/UADFuse)
